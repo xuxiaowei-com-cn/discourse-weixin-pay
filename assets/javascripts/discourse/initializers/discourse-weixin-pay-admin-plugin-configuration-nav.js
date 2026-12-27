@@ -10,7 +10,7 @@ export default {
     }
 
     withPluginApi((api) => {
-      api.setAdminPluginIcon("discourse-weixin-pay", "credit-card");
+      api.setAdminPluginIcon("discourse-weixin-pay", "weixin");
       api.addAdminPluginConfigurationNav("discourse-weixin-pay", [
         {
           label: "weixin_pay.admin.nav_title",

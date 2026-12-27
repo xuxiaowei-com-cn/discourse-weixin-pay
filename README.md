@@ -163,6 +163,8 @@ Discourse 的**微信支付 APP 支付**插件：APP 下单、查单、微信异
 
 `/admin/plugins/discourse-weixin-pay/weixin-pay`（「插件 → 微信支付」）。页签：
 
+后台侧边栏图标与 `discourse-weixin-login` 相同，使用本插件注册的 `weixin` SVG（`svg-icons/weixin.svg`）。
+
 - **订单**：搜索订单号 / 交易号 / 用户名；点击详情查看全部字段（客户端 IP、环境、请求头、支付信息等）；
   管理员可以「查询微信订单」「关闭订单」「重试发放」、退款；
 - **异步通知**：事件、处理状态、验签结果；详情里是原文 + 解密后内容 + 请求头；

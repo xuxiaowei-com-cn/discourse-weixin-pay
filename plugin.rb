@@ -8,6 +8,7 @@
 # required_version: 3.2.0
 
 enabled_site_setting :weixin_pay_enabled
+register_svg_icon "weixin" if respond_to?(:register_svg_icon)
 
 module ::DiscourseWeixinPay
   PLUGIN_NAME = "discourse-weixin-pay"
