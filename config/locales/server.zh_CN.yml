@@ -1,0 +1,13 @@
+zh_CN:
+  site_settings:
+    weixin_pay_enabled: "启用微信支付 APP 支付。关闭后 APP 接口和微信通知不再处理。"
+    weixin_pay_app_id: "微信开放平台「移动应用」的 AppID（不是公众号 / 小程序 AppID）。必须与商户号 mchid 完成绑定。"
+    weixin_pay_mch_id: "微信支付商户号 mchid。"
+    weixin_pay_merchant_serial_no: "商户 API 证书序列号（apiclient_cert.pem 的序列号，十六进制）。"
+    weixin_pay_merchant_private_key: "商户 API 证书私钥（apiclient_key.pem 的内容，支持 PKCS#1 / PKCS#8 PEM）。只保存在站点设置里，不写入日志。"
+    weixin_pay_api_v3_key: "APIv3 密钥（32 字节），用于解密微信异步通知的 resource 密文。"
+    weixin_pay_wechatpay_public_key_id: "微信支付公钥 ID（PUB_KEY_ID_ 开头）。和 Wechatpay-Serial 头一致时用下面的微信支付公钥验签。"
+    weixin_pay_wechatpay_public_key: "微信支付公钥 PEM。与上面的公钥 ID 配套使用。"
+    weixin_pay_wechatpay_platform_certificates: "微信支付平台证书 PEM，可粘贴多个证书（按 Wechatpay-Serial 自动匹配）。没有微信支付公钥时使用。"
+    weixin_pay_notify_base_url: "可选：覆盖回调地址的站点前缀（默认使用 Discourse 的 base_url）。微信支付会向「该前缀/weixin-pay/notify」发送通知。"
+    weixin_pay_order_expire_minutes: "微信订单的支付截止时间（分钟，5～900），默认 30 分钟。"

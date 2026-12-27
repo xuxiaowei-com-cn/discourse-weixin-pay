@@ -1,0 +1,38 @@
+plugins:
+  weixin_pay_enabled:
+    default: false
+    client: false
+
+  # 微信支付商户配置 ---------------------------------------------------------
+  weixin_pay_app_id:
+    default: ""
+    description: "微信开放平台「移动应用」的 AppID（不是公众号 / 小程序 AppID）"
+  weixin_pay_mch_id:
+    default: ""
+  weixin_pay_merchant_serial_no:
+    default: ""
+  weixin_pay_merchant_private_key:
+    default: ""
+    textarea: true
+    secret: true
+  weixin_pay_api_v3_key:
+    default: ""
+    secret: true
+
+  # 回调验签：微信支付公钥（PUB_KEY_ID_ 开头）或平台证书，二选一或同时配置 ------
+  weixin_pay_wechatpay_public_key_id:
+    default: ""
+  weixin_pay_wechatpay_public_key:
+    default: ""
+    textarea: true
+  weixin_pay_wechatpay_platform_certificates:
+    default: ""
+    textarea: true
+
+  # 可选：覆盖 notify_url 的站点前缀（默认使用 Discourse.base_url） -------------
+  weixin_pay_notify_base_url:
+    default: ""
+  weixin_pay_order_expire_minutes:
+    default: 30
+    min: 5
+    max: 900

@@ -1,0 +1,127 @@
+.weixin-pay {
+  .weixin-pay__settings-link {
+    margin: 0 0 1rem;
+  }
+
+  .weixin-pay__warning code {
+    margin-left: 0.5rem;
+  }
+
+  .weixin-pay__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 1rem 0;
+
+    span {
+      white-space: nowrap;
+    }
+  }
+
+  .weixin-pay__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+
+  .weixin-pay__tab.is-active {
+    border-color: var(--tertiary);
+    color: var(--tertiary);
+    font-weight: bold;
+  }
+
+  .weixin-pay__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .weixin-pay__search {
+    min-width: 18rem;
+    flex: 1 1 20rem;
+  }
+
+  .weixin-pay__pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  .weixin-pay__table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .weixin-pay__empty {
+    padding: 1rem 0;
+    color: var(--primary-medium);
+  }
+
+  .weixin-pay__detail,
+  .weixin-pay__product-editor {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--primary-low);
+  }
+
+  .weixin-pay__detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .weixin-pay__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.75rem 0;
+  }
+
+  .weixin-pay__refund {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 1px solid var(--primary-low);
+    border-radius: 4px;
+  }
+
+  .weixin-pay__field {
+    margin-bottom: 0.75rem;
+
+    label {
+      display: block;
+      margin-bottom: 0.25rem;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: min(100%, 32rem);
+      box-sizing: border-box;
+      height: 2.25rem;
+      margin-bottom: 0;
+      font-size: var(--font-0);
+      line-height: 1.25rem;
+    }
+  }
+
+  .weixin-pay__json {
+    max-height: 30rem;
+    overflow: auto;
+    padding: 0.75rem;
+    background: var(--primary-very-low);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .weixin-pay__missing {
+    color: var(--danger);
+  }
+}

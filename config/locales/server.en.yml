@@ -1,0 +1,13 @@
+en:
+  site_settings:
+    weixin_pay_enabled: "Enable WeChat Pay APP payment. When disabled, app endpoints and WeChat notifications are not processed."
+    weixin_pay_app_id: "WeChat Open Platform mobile app AppID (not the Official Account / Mini Program AppID). It must be bound to the mchid."
+    weixin_pay_mch_id: "WeChat Pay merchant ID (mchid)."
+    weixin_pay_merchant_serial_no: "Merchant API certificate serial number (hex, from apiclient_cert.pem)."
+    weixin_pay_merchant_private_key: "Merchant API certificate private key (apiclient_key.pem, PKCS#1 or PKCS#8 PEM). Stored only in site settings and never written to logs."
+    weixin_pay_api_v3_key: "APIv3 key (32 bytes) used to decrypt WeChat notification resources."
+    weixin_pay_wechatpay_public_key_id: "WeChat Pay public key ID (starts with PUB_KEY_ID_). Used when the Wechatpay-Serial header matches."
+    weixin_pay_wechatpay_public_key: "WeChat Pay public key PEM used with the public key ID above."
+    weixin_pay_wechatpay_platform_certificates: "One or more WeChat Pay platform certificate PEMs, matched by Wechatpay-Serial. Used when no WeChat Pay public key is configured."
+    weixin_pay_notify_base_url: "Optional site prefix to override the notification URL (defaults to Discourse base_url). WeChat sends notifications to <prefix>/weixin-pay/notify."
+    weixin_pay_order_expire_minutes: "WeChat order payment deadline in minutes (5–900), default 30."
