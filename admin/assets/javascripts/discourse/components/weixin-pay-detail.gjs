@@ -45,7 +45,7 @@ export default <template>
           {{/if}}
         </div>
 
-        {{#if @controller.detail.paid}}
+        {{#if @controller.canRefund}}
           <div class="weixin-pay__refund">
             <h4>{{i18n "weixin_pay.admin.refund_heading"}}</h4>
             <p>

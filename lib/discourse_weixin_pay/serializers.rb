@@ -106,6 +106,7 @@ module ::DiscourseWeixinPay
     def order_admin(order)
       order_for_app(order).merge(
         id: order.id,
+        refundable_amount: OrderService.refundable_amount(order),
         user_id: order.user_id,
         username: order.user&.username || order.username,
         appid: order.appid,

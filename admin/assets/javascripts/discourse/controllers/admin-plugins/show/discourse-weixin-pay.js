@@ -76,6 +76,16 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
     return this.activeTab === "products";
   }
 
+  /**
+   * 是否还允许发起退款：已支付且还有可退余额。
+   *
+   * 可退余额由服务端按「订单总额 − 待处理 / 处理中 / 成功 / 异常退款」计算，
+   * 已经全额退款或退款处理中占满全部金额时不再显示退款表单。
+   */
+  get canRefund() {
+    return Boolean(this.detail?.paid && Number(this.detail.refundable_amount || 0) > 0);
+  }
+
   get totalPages() {
     return Math.max(1, Math.ceil(this.total / Math.max(this.perPage, 1)));
   }
@@ -146,7 +156,10 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
     if (this.activeTab === "orders" && detail) {
       const remaining = Math.max(
         0,
-        Number(detail.amount_total || 0) - Number(detail.refunded_amount || 0)
+        Number(
+          detail.refundable_amount ??
+            Number(detail.amount_total || 0) - Number(detail.refunded_amount || 0)
+        )
       );
       this.refundAmount = remaining > 0 ? (remaining / 100).toFixed(2) : "";
       this.refundReason = "";
