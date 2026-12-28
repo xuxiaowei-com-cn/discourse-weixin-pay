@@ -60,12 +60,13 @@ module ::DiscourseWeixinPay
         "weixin_pay_refund_success",
         "refund=#{refund.id}",
         product_name: product_name(order),
+        refund_reason_text: refund.reason.to_s.strip.presence || "—",
         amount_refund_text: Serializers.money_text(refund.amount_refund),
         refunded_total_text: Serializers.money_text(order.refunded_amount),
         amount_total_text: Serializers.money_text(order.amount_total),
         out_trade_no: order.out_trade_no,
         out_refund_no: refund.out_refund_no,
-        escape_markdown_params: %i[product_name],
+        escape_markdown_params: %i[product_name refund_reason],
       )
     end
 

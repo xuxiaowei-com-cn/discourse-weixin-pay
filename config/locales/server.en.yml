@@ -55,6 +55,7 @@ en:
         Your order has been refunded successfully.
 
         - Product: %{product_name}
+        - Refund reason: %{refund_reason_text}
         - This refund: %{amount_refund_text}
         - Refunded total: %{refunded_total_text} / %{amount_total_text}
         - Merchant order: %{out_trade_no}
