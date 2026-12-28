@@ -100,11 +100,17 @@
     color: var(--primary-medium);
   }
 
-  .weixin-pay__detail,
   .weixin-pay__product-editor {
     margin-top: 1.5rem;
     padding-top: 1rem;
     border-top: 1px solid var(--primary-low);
+  }
+
+  .weixin-pay__detail-row > td {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--primary-low);
+    background: var(--primary-very-low);
+    white-space: normal;
   }
 
   .weixin-pay__detail-header {

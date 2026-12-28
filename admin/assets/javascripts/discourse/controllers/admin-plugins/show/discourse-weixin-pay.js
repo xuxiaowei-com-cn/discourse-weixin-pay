@@ -35,6 +35,7 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
   @tracked loading = false;
   @tracked detail = null;
   @tracked detailJson = "";
+  @tracked detailRowId = null;
   @tracked summary = { counts: {}, missing_settings: [] };
   @tracked products = [];
   @tracked groups = [];
@@ -94,6 +95,7 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
     this.query = "";
     this.detail = null;
     this.detailJson = "";
+    this.detailRowId = null;
     this.productDraft = null;
     this.loadRows();
   }
@@ -140,6 +142,7 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
   setDetail(detail) {
     this.detail = detail || null;
     this.detailJson = detail ? JSON.stringify(detail, null, 2) : "";
+    this.detailRowId = detail ? detail.id : null;
     if (this.activeTab === "orders" && detail) {
       const remaining = Math.max(
         0,
@@ -151,6 +154,7 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
   }
 
   clearDetail() {
+    this.detailRowId = null;
     this.detail = null;
     this.detailJson = "";
     this.message = "";
@@ -201,6 +205,7 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
   @action
   previousPage() {
     if (this.page > 1) {
+      this.clearDetail();
       this.page -= 1;
       this.loadRows();
     }
@@ -209,6 +214,7 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
   @action
   nextPage() {
     if (this.page < this.totalPages) {
+      this.clearDetail();
       this.page += 1;
       this.loadRows();
     }
