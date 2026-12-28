@@ -77,6 +77,19 @@ zh_CN:
           position: "排序"
           refund_amount: "退款金额（元）"
           refund_reason: "退款原因（可选，最多 80 字）"
+        order_statuses:
+          created: "已创建"
+          pending: "待支付"
+          paid: "已支付"
+          closed: "已关闭"
+          failed: "失败"
+          unknown: "未知"
+        refund_states:
+          none: "未退款"
+          processing: "退款中"
+          partial: "部分退款"
+          full: "全额退款"
+          unknown: "未知"
         actions:
           query_order: "查询支付状态"
           close_order: "关闭订单"

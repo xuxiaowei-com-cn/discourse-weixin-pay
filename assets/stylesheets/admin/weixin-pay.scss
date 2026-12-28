@@ -58,6 +58,43 @@
     white-space: nowrap;
   }
 
+  .weixin-pay__status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: var(--font-down-1);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+
+  .weixin-pay__status--info {
+    color: var(--tertiary);
+    background: var(--tertiary-low);
+  }
+
+  .weixin-pay__status--warning {
+    color: var(--primary-high);
+    background: var(--highlight-low);
+  }
+
+  .weixin-pay__status--success {
+    color: var(--success);
+    background: var(--success-low);
+  }
+
+  .weixin-pay__status--neutral {
+    color: var(--primary-medium);
+    background: var(--primary-low);
+  }
+
+  .weixin-pay__status--danger {
+    color: var(--danger);
+    background: var(--danger-low);
+  }
+
   .weixin-pay__empty {
     padding: 1rem 0;
     color: var(--primary-medium);

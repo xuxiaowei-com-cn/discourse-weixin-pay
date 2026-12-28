@@ -158,8 +158,56 @@ export default <template>
                     {{/if}}
                   </td>
                   <td>{{order.amount_text}}</td>
-                  <td>{{order.status}}</td>
-                  <td>{{order.refund_state}}</td>
+                  <td>
+                    {{#if (eq order.status "created")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--info"
+                      >{{i18n "weixin_pay.admin.order_statuses.created"}}</span>
+                    {{else if (eq order.status "pending")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--warning"
+                      >{{i18n "weixin_pay.admin.order_statuses.pending"}}</span>
+                    {{else if (eq order.status "paid")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--success"
+                      >{{i18n "weixin_pay.admin.order_statuses.paid"}}</span>
+                    {{else if (eq order.status "closed")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--neutral"
+                      >{{i18n "weixin_pay.admin.order_statuses.closed"}}</span>
+                    {{else if (eq order.status "failed")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--danger"
+                      >{{i18n "weixin_pay.admin.order_statuses.failed"}}</span>
+                    {{else}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--neutral"
+                      >{{i18n "weixin_pay.admin.order_statuses.unknown"}}</span>
+                    {{/if}}
+                  </td>
+                  <td>
+                    {{#if (eq order.refund_state "none")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--neutral"
+                      >{{i18n "weixin_pay.admin.refund_states.none"}}</span>
+                    {{else if (eq order.refund_state "processing")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--info"
+                      >{{i18n "weixin_pay.admin.refund_states.processing"}}</span>
+                    {{else if (eq order.refund_state "partial")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--warning"
+                      >{{i18n "weixin_pay.admin.refund_states.partial"}}</span>
+                    {{else if (eq order.refund_state "full")}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--danger"
+                      >{{i18n "weixin_pay.admin.refund_states.full"}}</span>
+                    {{else}}
+                      <span
+                        class="weixin-pay__status weixin-pay__status--neutral"
+                      >{{i18n "weixin_pay.admin.refund_states.unknown"}}</span>
+                    {{/if}}
+                  </td>
                   <td>
                     {{#if order.paid_at}}
                       {{dFormatDate order.paid_at}}

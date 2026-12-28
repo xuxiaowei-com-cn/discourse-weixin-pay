@@ -175,6 +175,7 @@ Discourse 的**微信支付 APP 支付**插件：APP 下单、查单、微信异
 
 列表中用户 / 操作人是可点击的 `/u/{username}` 链接；所有「搜索」带分页。页面文案在
 `config/locales/client.zh_CN.yml` / `client.en.yml` 的 `admin_js.weixin_pay` 下。
+订单列表的「状态」「退款状态」显示中文彩色徽标；数据库原始值可在订单详情的「原始 JSON」中查看。
 
 订单详情里的「查询支付状态」会主动向微信查单并同步本地订单：微信已支付时补记
 `paid` / `paid_at` / `transaction_id` 等字段并触发群组发放；即使支付回调丢失或因服务器异常处理失败，

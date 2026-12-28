@@ -77,6 +77,19 @@ en:
           position: "Position"
           refund_amount: "Refund amount (CNY)"
           refund_reason: "Refund reason (optional, up to 80 chars)"
+        order_statuses:
+          created: "Created"
+          pending: "Pending payment"
+          paid: "Paid"
+          closed: "Closed"
+          failed: "Failed"
+          unknown: "Unknown"
+        refund_states:
+          none: "Not refunded"
+          processing: "Refund processing"
+          partial: "Partially refunded"
+          full: "Fully refunded"
+          unknown: "Unknown"
         actions:
           query_order: "Query payment status"
           close_order: "Close order"
