@@ -59,20 +59,36 @@ module ::DiscourseWeixinPay
       return grant if grant.active?
       return grant if group.nil?
 
-      begin
-        grant.attempts += 1
-        if member?(group, order.user_id)
-          mark_active!(grant)
-        else
-          ::GroupManager.new(group).add([order.user_id], automatic: true)
+      message_kind = nil
+      grant.with_lock do
+        next if grant.revoked_at.present? || grant.status == "revoked"
+        next if grant.active?
+        next if group.nil?
+
+        regrant = grant.attempts.to_i.positive?
+        begin
+          grant.attempts += 1
           if member?(group, order.user_id)
             mark_active!(grant)
           else
-            mark_failed!(grant, "加入群组 #{group.name} 后查不到成员关系")
+            ::GroupManager.new(group).add([order.user_id], automatic: true)
+            if member?(group, order.user_id)
+              mark_active!(grant)
+            else
+              mark_failed!(grant, "加入群组 #{group.name} 后查不到成员关系")
+            end
           end
+        rescue StandardError => e
+          mark_failed!(grant, "#{e.class}: #{e.message}")
         end
-      rescue StandardError => e
-        mark_failed!(grant, "#{e.class}: #{e.message}")
+
+        if grant.active?
+          message_kind = regrant ? :regrant : :grant
+        end
+      end
+
+      if message_kind
+        UserMessageService.grant_succeeded(grant, regrant: message_kind == :regrant)
       end
 
       grant

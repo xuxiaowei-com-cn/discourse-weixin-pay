@@ -118,11 +118,18 @@ module ::DiscourseWeixinPay
         attributes[:error_message] = nil
       end
 
-      refund.update!(attributes)
+      previous_status = nil
+      refund.with_lock do
+        previous_status = refund.status
+        refund.update!(attributes)
+        OrderService.recompute_refund_state!(order)
+        if status == "success" && order.fully_refunded?
+          GrantService.revoke_for_full_refund(refund)
+        end
+      end
 
-      OrderService.recompute_refund_state!(order)
-      if status == "success" && order.fully_refunded?
-        GrantService.revoke_for_full_refund(refund)
+      if status == "success" && previous_status != "success"
+        UserMessageService.refund_succeeded(refund)
       end
       refund
     end

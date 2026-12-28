@@ -11,3 +11,53 @@ zh_CN:
     weixin_pay_wechatpay_platform_certificates: "微信支付平台证书 PEM，可粘贴多个证书（按 Wechatpay-Serial 自动匹配）。没有微信支付公钥时使用。"
     weixin_pay_notify_base_url: "可选：覆盖回调地址的站点前缀（默认使用 Discourse 的 base_url）。微信支付会向「该前缀/weixin-pay/notify」发送通知。"
     weixin_pay_order_expire_minutes: "微信订单的支付截止时间（分钟，5～900），默认 30 分钟。"
+    weixin_pay_pm_on_paid: "支付成功时，由系统账号给用户发私信。"
+    weixin_pay_pm_on_grant: "购买权益首次发放成功时，由系统账号给用户发私信。"
+    weixin_pay_pm_on_regrant: "购买权益重新发放成功时，由系统账号给用户发私信。"
+    weixin_pay_pm_on_refund: "退款成功时，由系统账号给用户发私信。"
+  system_messages:
+    weixin_pay_payment_success:
+      subject_template: "微信支付成功"
+      text_body_template: |
+        你好，
+
+        你已成功支付「%{product_name}」。
+
+        - 支付金额：%{amount_text}
+        - 商户订单号：%{out_trade_no}
+
+        这是系统自动发送的消息，请勿直接回复。
+    weixin_pay_grant_success:
+      subject_template: "权益已发放"
+      text_body_template: |
+        你好，
+
+        你购买的「%{product_name}」权益已发放，当前已加入群组「%{group_name}」。
+
+        - 商户订单号：%{out_trade_no}
+
+        这是系统自动发送的消息，请勿直接回复。
+    weixin_pay_regrant_success:
+      subject_template: "权益已重新发放"
+      text_body_template: |
+        你好，
+
+        你的「%{product_name}」权益已重新发放，当前已加入群组「%{group_name}」。
+
+        - 商户订单号：%{out_trade_no}
+
+        这是系统自动发送的消息，请勿直接回复。
+    weixin_pay_refund_success:
+      subject_template: "退款成功"
+      text_body_template: |
+        你好，
+
+        你的订单已退款成功。
+
+        - 商品：%{product_name}
+        - 本次退款：%{amount_refund_text}
+        - 累计退款：%{refunded_total_text} / %{amount_total_text}
+        - 商户订单号：%{out_trade_no}
+        - 商户退款单号：%{out_refund_no}
+
+        这是系统自动发送的消息，请勿直接回复。

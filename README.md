@@ -36,6 +36,10 @@ Discourse 的**微信支付 APP 支付**插件：APP 下单、查单、微信异
 | `weixin_pay_wechatpay_platform_certificates` | 微信支付平台证书 PEM（可多个），按 `Wechatpay-Serial` 匹配 |
 | `weixin_pay_notify_base_url` | 可选，覆盖回调地址的站点前缀（默认 `Discourse.base_url`） |
 | `weixin_pay_order_expire_minutes` | 微信订单支付截止时间（5–900 分钟，默认 30） |
+| `weixin_pay_pm_on_paid` | 支付成功时由系统账号给用户发私信（默认开启） |
+| `weixin_pay_pm_on_grant` | 首次发放成功时由系统账号给用户发私信（默认开启） |
+| `weixin_pay_pm_on_regrant` | 重新发放成功时由系统账号给用户发私信（默认开启） |
+| `weixin_pay_pm_on_refund` | 退款成功时由系统账号给用户发私信（默认开启） |
 
 回调地址是 **`<站点前缀>/weixin-pay/notify`**，必须是外网可访问的 HTTPS 地址，不能带查询参数。
 微信支付公钥与平台证书二选一（或同时配置：按 `Wechatpay-Serial` 选择）。**AppSecret 不参与 APP 支付**，
@@ -158,6 +162,22 @@ Discourse 的**微信支付 APP 支付**插件：APP 下单、查单、微信异
 - 退款成功（同步响应或 `REFUND.SUCCESS` 通知）才更新 `refunded_amount` / `refund_state`；
   全额退款成功才撤销群组（规则见上）；
 - 微信接口错误码 / 信息写入 `error_code` / `error_message`；请求与响应原文在 `discourse_weixin_pay_api_logs`。
+
+## 用户私信
+
+四个事件各有一个站点设置开关，开启后由 Discourse 系统账号（`Discourse.system_user`）向购买用户发送
+系统私信，正文按收件人的界面语言显示：
+
+- **支付成功**（`weixin_pay_pm_on_paid`）：订单第一次变成 `paid`；
+- **发放**（`weixin_pay_pm_on_grant`）：权益第一次成功发放（`grant.status=active`）；
+- **重新发放**（`weixin_pay_pm_on_regrant`）：之前已经尝试过的发放（例如失败后由管理员重试或
+  `RetryGrants` 自动重试）成功变为 `active`；
+- **退款**（`weixin_pay_pm_on_refund`）：任一笔退款第一次变成 `success`，包括多次部分退款；
+  全额退款时同时按上面的规则撤销群组。
+
+只在状态真正变化的那一次发送：微信重复通知、手动查单、查询退款、重复调用退款结果处理都不会重复发信。
+支付成功与发放是两个独立事件，两个开关都开启时，一笔立即发放成功的订单会收到两条系统私信。
+发送失败只写应用日志，不回滚订单 / 发放 / 退款结果，也不会自动重试；管理员可以在站点设置里关闭对应开关。
 
 ## 后台页面
 

@@ -28,6 +28,7 @@ require_relative "lib/discourse_weixin_pay/order_service"
 require_relative "lib/discourse_weixin_pay/refund_service"
 require_relative "lib/discourse_weixin_pay/notification_service"
 require_relative "lib/discourse_weixin_pay/serializers"
+require_relative "lib/discourse_weixin_pay/user_message_service"
 
 register_asset "stylesheets/admin/weixin-pay.scss", :admin
 

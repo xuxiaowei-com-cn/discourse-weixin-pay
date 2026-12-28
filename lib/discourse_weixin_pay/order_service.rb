@@ -124,9 +124,11 @@ module ::DiscourseWeixinPay
 
       success = state == "SUCCESS"
       now = Time.zone.now
+      payment_succeeded = false
 
       Order.transaction do
         order.lock!
+        was_paid = order.paid?
         attributes = {
           trade_state: state,
           trade_state_desc: tx["trade_state_desc"].to_s[0, 256].presence,
@@ -151,8 +153,11 @@ module ::DiscourseWeixinPay
           attributes[:closed_at] = order.closed_at || now
         end
 
+        payment_succeeded = success && !was_paid
         order.update!(attributes)
       end
+
+      UserMessageService.payment_succeeded(order) if payment_succeeded
 
       if success && !order.fully_refunded?
         GrantService.fulfill(order)

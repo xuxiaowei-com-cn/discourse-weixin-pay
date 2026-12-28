@@ -11,3 +11,53 @@ en:
     weixin_pay_wechatpay_platform_certificates: "One or more WeChat Pay platform certificate PEMs, matched by Wechatpay-Serial. Used when no WeChat Pay public key is configured."
     weixin_pay_notify_base_url: "Optional site prefix to override the notification URL (defaults to Discourse base_url). WeChat sends notifications to <prefix>/weixin-pay/notify."
     weixin_pay_order_expire_minutes: "WeChat order payment deadline in minutes (5–900), default 30."
+    weixin_pay_pm_on_paid: "Send the user a private message from the system account when payment succeeds."
+    weixin_pay_pm_on_grant: "Send the user a private message from the system account when an entitlement is granted for the first time."
+    weixin_pay_pm_on_regrant: "Send the user a private message from the system account when an entitlement is granted again."
+    weixin_pay_pm_on_refund: "Send the user a private message from the system account when a refund succeeds."
+  system_messages:
+    weixin_pay_payment_success:
+      subject_template: "WeChat Pay payment successful"
+      text_body_template: |
+        Hello,
+
+        Your payment for "%{product_name}" was successful.
+
+        - Amount: %{amount_text}
+        - Merchant order: %{out_trade_no}
+
+        This is an automated message. Please do not reply.
+    weixin_pay_grant_success:
+      subject_template: "Entitlement granted"
+      text_body_template: |
+        Hello,
+
+        Your "%{product_name}" entitlement has been granted. You are now a member of the group "%{group_name}".
+
+        - Merchant order: %{out_trade_no}
+
+        This is an automated message. Please do not reply.
+    weixin_pay_regrant_success:
+      subject_template: "Entitlement granted again"
+      text_body_template: |
+        Hello,
+
+        Your "%{product_name}" entitlement has been granted again. You are now a member of the group "%{group_name}".
+
+        - Merchant order: %{out_trade_no}
+
+        This is an automated message. Please do not reply.
+    weixin_pay_refund_success:
+      subject_template: "Refund successful"
+      text_body_template: |
+        Hello,
+
+        Your order has been refunded successfully.
+
+        - Product: %{product_name}
+        - This refund: %{amount_refund_text}
+        - Refunded total: %{refunded_total_text} / %{amount_total_text}
+        - Merchant order: %{out_trade_no}
+        - Merchant refund: %{out_refund_no}
+
+        This is an automated message. Please do not reply.

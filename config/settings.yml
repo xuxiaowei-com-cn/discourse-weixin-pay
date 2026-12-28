@@ -36,3 +36,13 @@ plugins:
     default: 30
     min: 5
     max: 900
+
+  # 用户私信：由 Discourse 系统账号发送，只在对应事件完成时发送 --------------------
+  weixin_pay_pm_on_paid:
+    default: true
+  weixin_pay_pm_on_grant:
+    default: true
+  weixin_pay_pm_on_regrant:
+    default: true
+  weixin_pay_pm_on_refund:
+    default: true
