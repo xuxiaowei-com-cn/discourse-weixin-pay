@@ -39,3 +39,24 @@ module ::DiscourseWeixinPay
     end
   end
 end
+
+# == Schema Information
+#
+# Table name: discourse_weixin_pay_products
+#
+#  id               :bigint           not null, primary key
+#  amount_total     :integer          not null
+#  code             :string(64)       not null
+#  currency         :string(16)       default("CNY"), not null
+#  description      :string(127)      not null
+#  enabled          :boolean          default(TRUE), not null
+#  grant_group_name :string(64)       default(""), not null
+#  name             :string(127)      not null
+#  position         :integer          default(0), not null
+#  created_at       :datetime         not null
+#  updated_at       :datetime         not null
+#
+# Indexes
+#
+#  idx_wxpay_products_code  (code) UNIQUE
+#
