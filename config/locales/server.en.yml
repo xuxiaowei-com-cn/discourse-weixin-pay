@@ -32,7 +32,7 @@ en:
       text_body_template: |
         Hello,
 
-        Your "%{product_name}" entitlement has been granted. You are now a member of the group "%{group_name}".
+        Your "%{product_name}" entitlement has been granted. You are now a member of the group [%{group_name}](%{base_url}%{group_path}).
 
         - Merchant order: %{out_trade_no}
 
@@ -42,7 +42,7 @@ en:
       text_body_template: |
         Hello,
 
-        Your "%{product_name}" entitlement has been granted again. You are now a member of the group "%{group_name}".
+        Your "%{product_name}" entitlement has been granted again. You are now a member of the group [%{group_name}](%{base_url}%{group_path}).
 
         - Merchant order: %{out_trade_no}
 

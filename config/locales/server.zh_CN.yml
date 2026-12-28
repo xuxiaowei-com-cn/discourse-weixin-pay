@@ -32,7 +32,7 @@ zh_CN:
       text_body_template: |
         你好，
 
-        你购买的「%{product_name}」权益已发放，当前已加入群组「%{group_name}」。
+        你购买的「%{product_name}」权益已发放，当前已加入群组「[%{group_name}](%{base_url}%{group_path})」。
 
         - 商户订单号：%{out_trade_no}
 
@@ -42,7 +42,7 @@ zh_CN:
       text_body_template: |
         你好，
 
-        你的「%{product_name}」权益已重新发放，当前已加入群组「%{group_name}」。
+        你的「%{product_name}」权益已重新发放，当前已加入群组「[%{group_name}](%{base_url}%{group_path})」。
 
         - 商户订单号：%{out_trade_no}
 

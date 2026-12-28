@@ -43,6 +43,7 @@ module ::DiscourseWeixinPay
         "grant=#{grant.id}",
         product_name: product_name(order),
         group_name: grant.group_name,
+        group_path: group_path(grant.group_name),
         out_trade_no: order.out_trade_no,
         escape_markdown_params: %i[product_name group_name],
       )
@@ -84,6 +85,16 @@ module ::DiscourseWeixinPay
 
     def product_name(order)
       order.product&.name.presence || order.description.presence || order.product_code.to_s
+    end
+
+    # 群组页面路径。按当前站点中的群组名生成并做 URL 编码；群组已找不到时仍用发放记录里
+    # 的名称，保证模板里的 Markdown 链接始终是绝对地址（base_url 由 SystemMessage 提供）。
+    def group_path(group_name)
+      name = group_name.to_s
+      return "" if name.blank?
+
+      group = ::Group.where("LOWER(name) = ?", name.downcase).first
+      "/g/#{::UrlHelper.encode_component(group&.name.presence || name)}"
     end
   end
 end
