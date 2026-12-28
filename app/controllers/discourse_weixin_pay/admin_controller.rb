@@ -58,11 +58,13 @@ module ::DiscourseWeixinPay
       q = params[:q].to_s.strip
       if q.present?
         pattern = "%#{sanitize_like(q)}%"
-        scope =
-          scope.where(
-            "out_trade_no ILIKE :q OR transaction_id ILIKE :q OR username ILIKE :q",
-            q: pattern,
-          )
+        search_sql = "out_trade_no ILIKE :q OR transaction_id ILIKE :q OR username ILIKE :q"
+        bindings = { q: pattern }
+        if (user_id = numeric_user_id(q))
+          search_sql += " OR user_id = :user_id"
+          bindings[:user_id] = user_id
+        end
+        scope = scope.where(search_sql, bindings)
       end
 
       scope = scope.where(status: params[:status]) if Order::STATUSES.include?(params[:status].to_s)
@@ -131,11 +133,16 @@ module ::DiscourseWeixinPay
       q = params[:q].to_s.strip
       if q.present?
         pattern = "%#{sanitize_like(q)}%"
-        scope =
-          scope.where(
-            "notification_id ILIKE :q OR out_trade_no ILIKE :q OR out_refund_no ILIKE :q OR transaction_id ILIKE :q",
-            q: pattern,
-          )
+        search_sql =
+          "notification_id ILIKE :q OR out_trade_no ILIKE :q OR out_refund_no ILIKE :q OR transaction_id ILIKE :q"
+        bindings = { q: pattern }
+        if (user_id = numeric_user_id(q))
+          search_sql +=
+            " OR order_id IN (SELECT id FROM discourse_weixin_pay_orders WHERE user_id = :user_id)" \
+              " OR refund_id IN (SELECT id FROM discourse_weixin_pay_refunds WHERE user_id = :user_id)"
+          bindings[:user_id] = user_id
+        end
+        scope = scope.where(search_sql, bindings)
       end
       scope = scope.where(event_type: params[:event_type]) if params[:event_type].present?
       if Notification::PROCESSING_STATUSES.include?(params[:processing_status].to_s)
@@ -169,11 +176,13 @@ module ::DiscourseWeixinPay
       q = params[:q].to_s.strip
       if q.present?
         pattern = "%#{sanitize_like(q)}%"
-        scope =
-          scope.where(
-            "out_refund_no ILIKE :q OR out_trade_no ILIKE :q OR wechat_refund_id ILIKE :q",
-            q: pattern,
-          )
+        search_sql = "out_refund_no ILIKE :q OR out_trade_no ILIKE :q OR wechat_refund_id ILIKE :q"
+        bindings = { q: pattern }
+        if (user_id = numeric_user_id(q))
+          search_sql += " OR user_id = :user_id"
+          bindings[:user_id] = user_id
+        end
+        scope = scope.where(search_sql, bindings)
       end
       scope = scope.where(status: params[:status]) if Refund::STATUSES.include?(params[:status].to_s)
       scope = scope.where(order_id: params[:order_id].to_i) if params[:order_id].present?
@@ -260,7 +269,15 @@ module ::DiscourseWeixinPay
       page, per_page = pagination
       scope = ClientReport.includes(:user).order(created_at: :desc, id: :desc)
       q = params[:q].to_s.strip
-      scope = scope.where("out_trade_no ILIKE ?", "%#{sanitize_like(q)}%") if q.present?
+      if q.present?
+        search_sql = "out_trade_no ILIKE :q"
+        bindings = { q: "%#{sanitize_like(q)}%" }
+        if (user_id = numeric_user_id(q))
+          search_sql += " OR user_id = :user_id"
+          bindings[:user_id] = user_id
+        end
+        scope = scope.where(search_sql, bindings)
+      end
       scope = scope.where(user_id: params[:user_id].to_i) if params[:user_id].present?
       scope = scope.where(order_id: params[:order_id].to_i) if params[:order_id].present?
       if ClientReport::RESULTS.include?(params[:result].to_s)
@@ -290,11 +307,16 @@ module ::DiscourseWeixinPay
       q = params[:q].to_s.strip
       if q.present?
         pattern = "%#{sanitize_like(q)}%"
-        scope =
-          scope.where(
-            "action ILIKE :q OR error_message ILIKE :q OR request_url ILIKE :q",
-            q: pattern,
-          )
+        search_sql = "action ILIKE :q OR error_message ILIKE :q OR request_url ILIKE :q"
+        bindings = { q: pattern }
+        if (user_id = numeric_user_id(q))
+          search_sql +=
+            " OR actor_user_id = :user_id" \
+              " OR order_id IN (SELECT id FROM discourse_weixin_pay_orders WHERE user_id = :user_id)" \
+              " OR refund_id IN (SELECT id FROM discourse_weixin_pay_refunds WHERE user_id = :user_id)"
+          bindings[:user_id] = user_id
+        end
+        scope = scope.where(search_sql, bindings)
       end
       scope = scope.where(action: params[:action]) if params[:action].present?
       scope = scope.where(order_id: params[:order_id].to_i) if params[:order_id].present?
@@ -413,6 +435,10 @@ module ::DiscourseWeixinPay
 
     def sanitize_like(value)
       ActiveRecord::Base.sanitize_sql_like(value.to_s)
+    end
+
+    def numeric_user_id(value)
+      value.to_s.match?(/\A\d+\z/) ? value.to_i : nil
     end
   end
 end

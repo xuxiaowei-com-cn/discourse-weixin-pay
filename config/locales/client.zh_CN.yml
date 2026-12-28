@@ -25,7 +25,7 @@ zh_CN:
           client_reports: "客户端上报"
           api_logs: "接口日志"
           products: "商品"
-        search_placeholder: "搜索订单号 / 交易号 / 退款单号 / 通知 ID"
+        search_placeholder: "搜索订单号 / 交易号 / 退款单号 / 通知 ID / 用户 ID"
         search: "查询"
         previous_page: "上一页"
         next_page: "下一页"

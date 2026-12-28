@@ -25,7 +25,7 @@ en:
           client_reports: "Client reports"
           api_logs: "API logs"
           products: "Products"
-        search_placeholder: "Search order / transaction / refund / notification ID"
+        search_placeholder: "Search order / transaction / refund / notification ID / user ID"
         search: "Search"
         previous_page: "Previous"
         next_page: "Next"
