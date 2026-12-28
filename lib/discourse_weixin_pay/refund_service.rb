@@ -95,12 +95,13 @@ module ::DiscourseWeixinPay
       raise
     end
 
-    # 网络错误或微信侧 5xx / 超时无法判断退款请求是否已被受理，按待确认处理，等待通知或查询。
+    # 连接错误 / 超时 / 3xx / 408 / 5xx，或已收到 2xx 但响应无法解码或缺少退款状态时，
+    # 无法判断退款请求是否已被受理，按待确认处理，等待通知或查询。
     def ambiguous_refund_create_error?(error)
       return false if !error.is_a?(ApiError)
 
       status = error.http_status.to_i
-      status == 0 || status == 408 || status >= 500
+      status == 0 || status == 408 || status >= 500 || status.between?(200, 399)
     end
 
     # 退款申请响应与退款结果通知的字段基本一致（通知里 status 叫 refund_status）。

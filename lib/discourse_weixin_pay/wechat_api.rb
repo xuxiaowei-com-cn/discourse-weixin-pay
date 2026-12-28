@@ -3,6 +3,8 @@
 require "json"
 require "net/http"
 require "uri"
+require "base64"
+require "zlib"
 
 module ::DiscourseWeixinPay
   # 微信支付 API v3 的最小客户端：APP 下单、查单、关单、退款、退款查询。
@@ -183,8 +185,7 @@ module ::DiscourseWeixinPay
 
       duration = elapsed_ms(started)
       response_headers = response.each_header.to_h
-      response_body = response.body.to_s
-      parsed = parse_json(response_body)
+      raw_body = response.body.to_s
       status = response.code.to_i
       request_id = response["request-id"].presence
 
@@ -192,15 +193,62 @@ module ::DiscourseWeixinPay
         log_attributes.merge(
           response_status: status,
           response_headers: response_headers,
-          response_body: response_body,
           wechat_request_id: request_id,
           duration_ms: duration,
         )
 
+      response_body =
+        begin
+          decode_response_body(raw_body, response["content-encoding"])
+        rescue Zlib::Error => e
+          binary_body = base64_body_for_log(raw_body)
+          message = "微信支付接口响应解压失败：#{e.class}: #{e.message}"
+          write_log(
+            attributes.merge(
+              response_body: binary_body,
+              error_code: "response_decode_error",
+              error_message: message,
+            ),
+          )
+          raise ApiError.new(
+            message,
+            code: "response_decode_error",
+            http_status: status,
+            response_body: binary_body,
+          )
+        end
+
+      attributes = attributes.merge(response_body: response_body)
+      parsed = parse_json(response_body)
+
       if status.between?(200, 299)
+        if refund_action?(action) && parsed.nil?
+          message = "微信支付接口返回 HTTP #{status}，但响应体不是有效的 JSON 对象"
+          write_log(attributes.merge(error_code: "invalid_response", error_message: message))
+          raise ApiError.new(
+            message,
+            code: "invalid_response",
+            http_status: status,
+            response_body: response_body,
+          )
+        end
+
+        if refund_action?(action) && parsed &&
+             parsed["status"].blank? && parsed["refund_status"].blank?
+          message = "微信支付接口返回 HTTP #{status}，但响应缺少退款状态"
+          write_log(attributes.merge(error_code: "invalid_response", error_message: message))
+          raise ApiError.new(
+            message,
+            code: "invalid_response",
+            http_status: status,
+            response_body: response_body,
+          )
+        end
+
         write_log(attributes)
         parsed || {}
       else
+        parsed ||= {}
         code = parsed["code"].presence || "HTTP_#{status}"
         message =
           parsed["message"].presence || parsed["detail"].presence ||
@@ -233,6 +281,10 @@ module ::DiscourseWeixinPay
       headers = {
         "Authorization" => authorization,
         "Accept" => "application/json",
+        # Ruby 的 Net::HTTP 在未显式指定 Accept-Encoding 时会自动带 gzip 并尝试解压；
+        # 个别微信网关返回的压缩标记与实际响应体不一致，会抛 Zlib::DataError。
+        # 这里明确要求不压缩，并在收到响应后自行处理压缩头。
+        "Accept-Encoding" => "identity",
         "User-Agent" => "discourse-weixin-pay/0.1.0",
       }
       headers["Content-Type"] = "application/json" if payload
@@ -258,13 +310,48 @@ module ::DiscourseWeixinPay
       http.request(request)
     end
 
+    def decode_response_body(body, content_encoding)
+      encoding = content_encoding.to_s.downcase
+      return body if encoding.blank? || encoding == "identity"
+      return "" if body.empty?
+
+      decoded =
+        case encoding
+        when "gzip", "x-gzip"
+          Zlib.gunzip(body)
+        when "deflate"
+          Zlib::Inflate.inflate(body)
+        else
+          body
+        end
+      decoded.dup.force_encoding(Encoding::UTF_8)
+    rescue Zlib::DataError, Zlib::GzipFile::Error
+      # 个别网关把未压缩的 JSON 标成 gzip / deflate：原始响应本身是 JSON 时按原文解析。
+      if parse_json(body)
+        Rails.logger.warn(
+          "[discourse-weixin-pay] 微信支付接口响应的 Content-Encoding=#{encoding} 无法解压，按原始 JSON 处理",
+        )
+        return body.dup.force_encoding(Encoding::UTF_8)
+      end
+
+      raise
+    end
+
+    def base64_body_for_log(body)
+      return "" if body.blank?
+
+      "[base64] #{Base64.strict_encode64(body)}"
+    rescue StandardError
+      "[unavailable response body]"
+    end
+
     def parse_json(body)
-      return {} if body.blank?
+      return nil if body.blank?
 
       parsed = JSON.parse(body)
-      parsed.is_a?(Hash) ? parsed : {}
-    rescue JSON::ParserError
-      {}
+      parsed.is_a?(Hash) ? parsed : nil
+    rescue JSON::ParserError, EncodingError
+      nil
     end
 
     def elapsed_ms(started)

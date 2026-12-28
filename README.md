@@ -163,8 +163,12 @@ Discourse 的**微信支付 APP 支付**插件：APP 下单、查单、微信异
 - 退款成功（同步响应或 `REFUND.SUCCESS` 通知）才更新 `refunded_amount` / `refund_state`；
   全额退款成功才撤销群组（规则见上）；
 - 微信接口错误码 / 信息写入 `error_code` / `error_message`；请求与响应原文在 `discourse_weixin_pay_api_logs`。
-- 创建退款的同步请求遇到网络错误、超时或微信返回 5xx 时，微信可能已经受理：退款保留
-  `pending`、订单显示退款中，等待异步通知或查询确认；只有明确的 4xx 才标记失败并报错。
+- 创建退款的同步请求遇到连接中断、超时、3xx、微信返回 5xx / 408，或收到 2xx 但响应无法解码 /
+  解析（包括响应缺少退款状态）时，微信可能已经受理：退款保留 `pending`、订单显示退款中，等待
+  异步通知或查询确认；只有明确的 4xx（不含 408）才标记失败并报错。
+- 微信接口请求显式使用 `Accept-Encoding: identity`，避免 Ruby Net::HTTP 自动解压个别响应中
+  错误的 gzip / deflate 标记而触发 `Zlib::DataError: incorrect header check`；若服务端仍返回压缩
+  响应则在插件内手动解压，解压或 JSON 解析失败时按上面的「结果不确定」处理。
 - 退款全链路日志：管理员发起 / 重试 / 查询退款时，接口的操作人、请求参数、响应 JSON 与异常写入
   Discourse 应用日志；调用微信退款 / 退款查询时，请求方法、URL、请求体与过滤凭证后的请求头、
   响应状态、响应头、响应体、Request-ID、耗时和错误信息也写入应用日志（请求签名头仍完整保留在
