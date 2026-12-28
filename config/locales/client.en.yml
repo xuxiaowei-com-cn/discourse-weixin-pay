@@ -78,14 +78,15 @@ en:
           refund_amount: "Refund amount (CNY)"
           refund_reason: "Refund reason (optional, up to 80 chars)"
         actions:
-          query_order: "Query WeChat order"
+          query_order: "Query payment status"
           close_order: "Close order"
           retry_grant: "Retry grant"
           refund: "Refund"
           query_refund: "Query refund"
           retry_refund: "Retry refund"
         messages:
-          order_queried: "Order queried from WeChat"
+          order_queried_paid: "Queried WeChat: the order is paid and its status is synced"
+          order_queried_unpaid: "Queried WeChat: the order is not paid and its status is synced"
           order_closed: "Order closed"
           invalid_refund_amount: "Enter a refund amount greater than zero"
           refund_created: "Refund submitted; waiting for WeChat"

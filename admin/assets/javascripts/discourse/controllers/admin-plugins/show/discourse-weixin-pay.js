@@ -254,7 +254,11 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
         { type: "POST" }
       );
       this.setDetail(data.order);
-      this.message = i18n("weixin_pay.admin.messages.order_queried");
+      this.message = i18n(
+        data.order && data.order.paid
+          ? "weixin_pay.admin.messages.order_queried_paid"
+          : "weixin_pay.admin.messages.order_queried_unpaid"
+      );
       await this.refreshSummaryAndRows();
     } catch (error) {
       popupAjaxError(error);
