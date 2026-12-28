@@ -361,7 +361,30 @@ module ::DiscourseWeixinPay
         processed_at: Time.zone.now,
         updated_at: Time.zone.now,
       )
+      log_refund_notification(notification, http_status, body, processing_status, error)
       [http_status, body.to_s]
+    end
+
+    # 微信退款通知的完整记录：收到的请求头与原文、解密后的内容、处理结果与回给微信的响应。
+    def log_refund_notification(notification, http_status, body, processing_status, error)
+      return if !notification.event_type.to_s.start_with?("REFUND.")
+
+      payload = {
+        notification_id: notification.id,
+        wechat_notification_id: notification.notification_id,
+        event_type: notification.event_type,
+        request_headers: notification.request_headers,
+        raw_body: notification.raw_body,
+        decrypted_body: notification.decrypted_body,
+        decrypted_payload: notification.decrypted_payload,
+        processing_status: processing_status,
+        response_status: http_status,
+        response_body: body.to_s,
+        error: error.to_s.presence,
+      }.compact
+      Rails.logger.info("[discourse-weixin-pay] 微信退款通知 #{JSON.generate(payload)}")
+    rescue StandardError => e
+      Rails.logger.error("[discourse-weixin-pay] 输出微信退款通知日志失败：#{e.class}: #{e.message}")
     end
   end
 end

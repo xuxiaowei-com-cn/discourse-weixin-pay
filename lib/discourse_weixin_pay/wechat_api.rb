@@ -9,9 +9,12 @@ module ::DiscourseWeixinPay
   #
   # 每一次调用（成功或失败）都会写 discourse_weixin_pay_api_logs：请求 URL、请求与响应头、
   # 请求与响应原文、HTTP 状态、微信 Request-ID、耗时、错误码与错误信息。
+  # 退款与退款查询还会把同样的请求/响应详情输出到 Discourse 应用日志，方便直接在日志里排查。
   class WechatApi
     OPEN_TIMEOUT = 5
     READ_TIMEOUT = 15
+    REFUND_ACTIONS = %w[create_refund query_refund].freeze
+    private_constant :REFUND_ACTIONS
 
     def self.create_app_order(order, payer_client_ip:, device_id: nil, context: {})
       new.create_app_order(
@@ -156,6 +159,8 @@ module ::DiscourseWeixinPay
         actor_ip: context[:actor_ip],
       }
 
+      log_refund_request(log_attributes) if refund_action?(action)
+
       started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
       response =
         begin
@@ -267,11 +272,55 @@ module ::DiscourseWeixinPay
     end
 
     def write_log(attributes)
+      log_refund_response(attributes) if refund_action?(attributes[:action])
       ApiLog.create!(attributes)
     rescue StandardError => e
       Rails.logger.error(
         "[discourse-weixin-pay] 写入微信支付接口日志失败：#{e.class}: #{e.message}",
       )
+    end
+
+    def refund_action?(action)
+      REFUND_ACTIONS.include?(action.to_s)
+    end
+
+    # 退款的同步请求：请求头过滤入站凭证（Authorization 仍完整保存在 api_logs 审计表）。
+    def log_refund_request(attributes)
+      payload = {
+        action: attributes[:action],
+        http_method: attributes[:http_method],
+        request_url: attributes[:request_url],
+        order_id: attributes[:order_id],
+        refund_id: attributes[:refund_id],
+        actor_user_id: attributes[:actor_user_id],
+        actor_ip: attributes[:actor_ip],
+        request_headers: RequestLog.sanitized_headers(attributes[:request_headers] || {}),
+        request_body: attributes[:request_body],
+      }.compact
+      Rails.logger.info("[discourse-weixin-pay] 微信退款接口请求 #{JSON.generate(payload)}")
+    rescue StandardError => e
+      Rails.logger.error("[discourse-weixin-pay] 输出微信退款接口请求日志失败：#{e.class}: #{e.message}")
+    end
+
+    # 退款的同步响应（含网络异常 / 非 2xx）：状态、响应头、响应体、Request-ID、耗时与错误。
+    def log_refund_response(attributes)
+      payload = {
+        action: attributes[:action],
+        http_method: attributes[:http_method],
+        request_url: attributes[:request_url],
+        order_id: attributes[:order_id],
+        refund_id: attributes[:refund_id],
+        response_status: attributes[:response_status],
+        response_headers: attributes[:response_headers],
+        response_body: attributes[:response_body],
+        wechat_request_id: attributes[:wechat_request_id],
+        duration_ms: attributes[:duration_ms],
+        error_code: attributes[:error_code],
+        error_message: attributes[:error_message],
+      }.compact
+      Rails.logger.info("[discourse-weixin-pay] 微信退款接口响应 #{JSON.generate(payload)}")
+    rescue StandardError => e
+      Rails.logger.error("[discourse-weixin-pay] 输出微信退款接口响应日志失败：#{e.class}: #{e.message}")
     end
   end
 end

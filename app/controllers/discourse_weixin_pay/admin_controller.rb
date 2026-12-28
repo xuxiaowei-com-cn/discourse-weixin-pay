@@ -4,6 +4,8 @@ module ::DiscourseWeixinPay
   class AdminController < ::Admin::AdminController
     requires_plugin PLUGIN_NAME
 
+    around_action :log_refund_exchange, only: %i[create_refund retry_refund query_refund]
+
     rescue_from BlockedError do |e|
       render json: { error: "blocked", reason: e.reason, message: e.message }, status: :unprocessable_content
     end
@@ -382,6 +384,58 @@ module ::DiscourseWeixinPay
     end
 
     private
+
+    # 管理员退款接口的请求参数、操作人、结果与异常都写进应用日志；响应里的完整 JSON 也保留。
+    def log_refund_exchange
+      action = action_name
+      started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+      write_refund_log(:info, "管理员退款请求") do
+        {
+          action: action,
+          operator_id: current_user&.id,
+          operator_username: current_user&.username,
+          remote_ip: RequestLog.remote_ip(request),
+          user_agent: RequestLog.user_agent(request),
+          params:
+            RequestLog.json_value(
+              params.to_unsafe_h.except("controller", "action", "format"),
+            ),
+        }
+      end
+
+      begin
+        yield
+      rescue StandardError => e
+        write_refund_log(:error, "管理员退款异常") do
+          {
+            action: action,
+            error_class: e.class.name,
+            error_message: e.message,
+          }
+        end
+        raise
+      end
+
+      write_refund_log(:info, "管理员退款响应") do
+        {
+          action: action,
+          status: response.status,
+          body: response.body.to_s,
+          duration_ms: elapsed_ms(started),
+        }
+      end
+    end
+
+    def write_refund_log(level, message)
+      payload = yield
+      Rails.logger.public_send(level, "[discourse-weixin-pay] #{message} #{JSON.generate(payload)}")
+    rescue StandardError => e
+      Rails.logger.error("[discourse-weixin-pay] 输出退款日志失败：#{e.class}: #{e.message}")
+    end
+
+    def elapsed_ms(started)
+      ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
+    end
 
     def find_order!
       order =
