@@ -356,40 +356,17 @@ module ::DiscourseWeixinPay
       render json: { groups: list }
     end
 
+    def create_product
+      product = Product.new
+      save_product_from_params!(product)
+      render json: { product: Serializers.product(product) }, status: :created
+    end
+
     def update_product
       product = Product.find_by(id: params[:id].to_i)
       raise Discourse::NotFound if product.nil?
 
-      if params.key?(:grant_group_name)
-        name = params[:grant_group_name].to_s.strip
-        if name.present?
-          group = Group.where("LOWER(name) = ?", name.downcase).first
-          if group.nil?
-            raise ValidationError, "找不到名为 #{name} 的群组"
-          end
-          product.grant_group_name = group.name
-        else
-          product.grant_group_name = ""
-        end
-      end
-
-      product.name = params[:name].to_s.strip if params.key?(:name)
-      if params.key?(:description)
-        product.description = params[:description].to_s.strip
-      end
-      if params.key?(:amount_total)
-        product.amount_total = params[:amount_total].to_i
-      end
-      if params.key?(:currency)
-        product.currency = params[:currency].to_s.strip
-      end
-      product.enabled = ActiveModel::Type::Boolean.new.cast(params[:enabled]) if params.key?(:enabled)
-      product.position = params[:position].to_i if params.key?(:position)
-
-      if !product.save
-        raise ValidationError, product.errors.full_messages.join("；")
-      end
-
+      save_product_from_params!(product)
       render json: { product: Serializers.product(product) }
     end
 
@@ -435,6 +412,44 @@ module ::DiscourseWeixinPay
 
     def sanitize_like(value)
       ActiveRecord::Base.sanitize_sql_like(value.to_s)
+    end
+
+    def save_product_from_params!(product)
+      if product.new_record? && params.key?(:code)
+        product.code = params[:code].to_s.strip
+      end
+
+      if params.key?(:grant_group_name)
+        name = params[:grant_group_name].to_s.strip
+        if name.present?
+          group = Group.where("LOWER(name) = ?", name.downcase).first
+          if group.nil?
+            raise ValidationError, "找不到名为 #{name} 的群组"
+          end
+          product.grant_group_name = group.name
+        else
+          product.grant_group_name = ""
+        end
+      end
+
+      product.name = params[:name].to_s.strip if params.key?(:name)
+      if params.key?(:description)
+        product.description = params[:description].to_s.strip
+      end
+      if params.key?(:amount_total)
+        product.amount_total = params[:amount_total].to_i
+      end
+      if params.key?(:currency)
+        product.currency = params[:currency].to_s.strip
+      end
+      product.enabled = ActiveModel::Type::Boolean.new.cast(params[:enabled]) if params.key?(:enabled)
+      product.position = params[:position].to_i if params.key?(:position)
+
+      if !product.save
+        raise ValidationError, product.errors.full_messages.join("；")
+      end
+
+      product
     end
 
     def numeric_user_id(value)

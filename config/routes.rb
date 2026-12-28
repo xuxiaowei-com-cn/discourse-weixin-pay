@@ -18,6 +18,7 @@ DiscourseWeixinPay::Engine.routes.draw do
   get "/api-logs" => "admin#api_logs"
   get "/api-logs/:id" => "admin#api_log"
   get "/products" => "admin#products"
+  post "/products" => "admin#create_product"
   get "/groups" => "admin#groups"
   patch "/products/:id" => "admin#update_product"
   post "/grants/:id/retry" => "admin#retry_grant"

@@ -386,6 +386,21 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
   }
 
   @action
+  newProduct() {
+    this.productDraft = {
+      id: null,
+      code: "",
+      name: "",
+      description: "",
+      amountYuan: "",
+      grant_group_name: "",
+      enabled: false,
+      position: 0,
+    };
+    this.message = "";
+  }
+
+  @action
   editProduct(product) {
     this.productDraft = {
       id: product.id,
@@ -434,21 +449,33 @@ export default class AdminPluginsShowDiscourseWeixinPayController extends Contro
       this.message = i18n("weixin_pay.admin.messages.invalid_product_amount");
       return;
     }
+    const isNew = !this.productDraft.id;
     try {
-      const data = await ajax(`${API_BASE}/products/${this.productDraft.id}.json`, {
-        type: "PATCH",
-        data: {
-          name: this.productDraft.name,
-          description: this.productDraft.description,
-          amount_total: amount,
-          grant_group_name: this.productDraft.grant_group_name || "",
-          enabled: this.productDraft.enabled,
-          position: this.productDraft.position || 0,
-        },
-      });
-      this.message = i18n("weixin_pay.admin.messages.product_saved");
+      const payload = {
+        name: this.productDraft.name,
+        description: this.productDraft.description,
+        amount_total: amount,
+        grant_group_name: this.productDraft.grant_group_name || "",
+        enabled: this.productDraft.enabled,
+        position: this.productDraft.position || 0,
+      };
+      if (isNew) {
+        payload.code = this.productDraft.code;
+      }
+      const data = await ajax(
+        `${API_BASE}/products${isNew ? "" : `/${this.productDraft.id}`}.json`,
+        {
+          type: isNew ? "POST" : "PATCH",
+          data: payload,
+        }
+      );
       await this.refreshSummaryAndRows();
       this.editProduct(data.product);
+      this.message = i18n(
+        isNew
+          ? "weixin_pay.admin.messages.product_created"
+          : "weixin_pay.admin.messages.product_saved"
+      );
     } catch (error) {
       popupAjaxError(error);
     }

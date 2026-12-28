@@ -47,8 +47,9 @@ Discourse 的**微信支付 APP 支付**插件：APP 下单、查单、微信异
 
 ## 商品与群组
 
-后台「微信支付 → 商品」可以编辑：
+后台「微信支付 → 商品」可以新增和编辑商品。点「新增商品」后填写：
 
+- `code`（商品编码；下单时作为 `product_code` 使用，创建后不可修改）
 - `name` / `description`（description 会显示在微信账单）
 - `amount_total`（分；后台以「元」输入）
 - `enabled`

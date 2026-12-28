@@ -113,7 +113,8 @@
     white-space: normal;
   }
 
-  .weixin-pay__detail-header {
+  .weixin-pay__detail-header,
+  .weixin-pay__products-header {
     display: flex;
     align-items: center;
     justify-content: space-between;

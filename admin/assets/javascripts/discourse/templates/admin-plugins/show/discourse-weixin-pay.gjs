@@ -447,7 +447,16 @@ export default <template>
     {{/unless}}
 
     {{#if @controller.isProducts}}
-      <h3>{{i18n "weixin_pay.admin.products_heading"}}</h3>
+      <div class="weixin-pay__products-header">
+        <h3>{{i18n "weixin_pay.admin.products_heading"}}</h3>
+        <button
+          type="button"
+          class="btn btn-primary"
+          {{on "click" @controller.newProduct}}
+        >
+          {{i18n "weixin_pay.admin.new_product"}}
+        </button>
+      </div>
       <table class="d-table weixin-pay__table">
         <thead>
           <tr>
@@ -492,9 +501,27 @@ export default <template>
       {{#if @controller.productDraft}}
         <div class="weixin-pay__product-editor">
           <h3>
-            {{i18n "weixin_pay.admin.edit_product"}}
-            <code>{{@controller.productDraft.code}}</code>
+            {{#if @controller.productDraft.id}}
+              {{i18n "weixin_pay.admin.edit_product"}}
+              <code>{{@controller.productDraft.code}}</code>
+            {{else}}
+              {{i18n "weixin_pay.admin.new_product"}}
+            {{/if}}
           </h3>
+          {{#unless @controller.productDraft.id}}
+            <div class="weixin-pay__field">
+              <label>{{i18n "weixin_pay.admin.fields.code"}}</label>
+              <input
+                type="text"
+                maxlength="64"
+                value={{@controller.productDraft.code}}
+                {{on "input" (fn @controller.updateProductField "code")}}
+              />
+              <div class="control-instructions">
+                {{i18n "weixin_pay.admin.fields.code_hint"}}
+              </div>
+            </div>
+          {{/unless}}
           <div class="weixin-pay__field">
             <label>{{i18n "weixin_pay.admin.fields.name"}}</label>
             <input
