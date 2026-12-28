@@ -9,15 +9,32 @@ module ::DiscourseWeixinPay
     SENSITIVE_HEADER =
       /\A(?:user-api-key|api-key|api-username|authorization|cookie|x-csrf-token|x-xsrf-token|proxy-authorization)\z/i
 
+    # Rack env 会混进 rack.* / action_dispatch.* / _DISCOURSE_* 等内部字段，HTTP 头以 HTTP_*
+    # 出现；我们自己构造的微信请求头则是普通头名。Rack env 只保留 HTTP 头并先把 HTTP_ 转成
+    # 常见头名再做凭证过滤，避免 Cookie / User-Api-Key / CSRF 等写进审计表或日志。
     def sanitized_headers(headers)
-      result = {}
-      headers.to_h.each do |name, value|
+      return {} if headers.blank?
+
+      entries = headers.to_h
+      rack_env =
+        entries.keys.any? do |name|
+          name = name.to_s
+          name.start_with?("HTTP_", "rack.", "action_dispatch.", "_")
+        end
+
+      entries.each_with_object({}) do |(name, value), result|
         name = name.to_s
-        next if name.match?(SENSITIVE_HEADER)
+        normalized = name
+        if rack_env
+          if !name.start_with?("HTTP_") && name != "CONTENT_TYPE" && name != "CONTENT_LENGTH"
+            next
+          end
+          normalized = name.delete_prefix("HTTP_").tr("_", "-")
+        end
+        next if normalized.match?(SENSITIVE_HEADER)
 
         result[name] = value.is_a?(Array) ? value.map(&:to_s) : value.to_s
       end
-      result
     end
 
     def request_headers(request)

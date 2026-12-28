@@ -121,7 +121,7 @@ module ::DiscourseWeixinPay
         attach: order.attach,
         client_ip: order.client_ip.to_s,
         user_agent: order.user_agent,
-        request_headers: order.request_headers,
+        request_headers: RequestLog.sanitized_headers(order.request_headers),
         request_body: order.request_body,
         client_platform: order.client_platform,
         client_channel: order.client_channel,
@@ -159,7 +159,7 @@ module ::DiscourseWeixinPay
         operator_username: refund.operator_username,
         operator_ip: refund.operator_ip.to_s,
         operator_user_agent: refund.operator_user_agent,
-        operator_headers: refund.operator_headers,
+        operator_headers: RequestLog.sanitized_headers(refund.operator_headers),
         created_at: iso(refund.created_at),
         updated_at: iso(refund.updated_at),
         order_out_trade_no: refund.order&.out_trade_no,
@@ -210,7 +210,7 @@ module ::DiscourseWeixinPay
         resource_associated_data: notification.resource_associated_data,
         decrypted_body: notification.decrypted_body,
         decrypted_payload: notification.decrypted_payload,
-        request_headers: notification.request_headers,
+        request_headers: RequestLog.sanitized_headers(notification.request_headers),
         response_body: notification.response_body,
       )
     end
@@ -228,7 +228,7 @@ module ::DiscourseWeixinPay
         raw_payload: report.raw_payload,
         client_ip: report.client_ip.to_s,
         user_agent: report.user_agent,
-        request_headers: report.request_headers,
+        request_headers: RequestLog.sanitized_headers(report.request_headers),
         created_at: iso(report.created_at),
         updated_at: iso(report.updated_at),
       }
