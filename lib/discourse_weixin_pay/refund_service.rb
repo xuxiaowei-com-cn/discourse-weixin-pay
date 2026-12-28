@@ -76,12 +76,31 @@ module ::DiscourseWeixinPay
       apply_refund_result!(refund, response)
       refund
     rescue StandardError => e
-      attributes = { status: "failed", error_message: e.message.to_s }
+      attributes = { error_message: e.message.to_s }
       if e.is_a?(ApiError)
         attributes[:error_code] = e.code.to_s[0, 64]
       end
-      refund.update!(attributes)
+      if ambiguous_refund_create_error?(e)
+        # 微信可能已经受理了退款，只是同步响应丢失 / 网关返回 5xx。这里不能直接判失败：
+        # 异步通知稍后会把退款置为 success；在那之前保留 pending，订单随 pending 显示退款中。
+        refund.update!(attributes.merge(status: "pending"))
+        OrderService.recompute_refund_state!(refund.order)
+        Rails.logger.warn(
+          "[discourse-weixin-pay] 退款同步结果不确定，等待微信通知确认 refund=#{refund.id}: #{e.class}: #{e.message}",
+        )
+        return refund
+      end
+
+      refund.update!(attributes.merge(status: "failed"))
       raise
+    end
+
+    # 网络错误或微信侧 5xx / 超时无法判断退款请求是否已被受理，按待确认处理，等待通知或查询。
+    def ambiguous_refund_create_error?(error)
+      return false if !error.is_a?(ApiError)
+
+      status = error.http_status.to_i
+      status == 0 || status == 408 || status >= 500
     end
 
     # 退款申请响应与退款结果通知的字段基本一致（通知里 status 叫 refund_status）。

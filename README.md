@@ -163,6 +163,8 @@ Discourse 的**微信支付 APP 支付**插件：APP 下单、查单、微信异
 - 退款成功（同步响应或 `REFUND.SUCCESS` 通知）才更新 `refunded_amount` / `refund_state`；
   全额退款成功才撤销群组（规则见上）；
 - 微信接口错误码 / 信息写入 `error_code` / `error_message`；请求与响应原文在 `discourse_weixin_pay_api_logs`。
+- 创建退款的同步请求遇到网络错误、超时或微信返回 5xx 时，微信可能已经受理：退款保留
+  `pending`、订单显示退款中，等待异步通知或查询确认；只有明确的 4xx 才标记失败并报错。
 
 ## 用户私信
 
